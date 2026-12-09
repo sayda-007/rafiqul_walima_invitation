@@ -7,7 +7,7 @@ export const invitationData = {
   brideBengali: 'ফারহানা সুলতানা রুনা',
   monogram: 'RF',
   occasion: 'WEDDING RECEPTION',
-  occasionBengali: 'ওয়ালিমা',
+  occasionBengali: 'বৌভাত',
   date: '16 JANUARY 2027',
   weekday: 'SATURDAY',
   bengaliDate: 'শনিবার, ২ মাঘ, ১৪৩৩ বঙ্গাব্দ',
@@ -53,10 +53,12 @@ export const invitationData = {
   },
   finalMessage: 'Your presence will make our joy complete. Insha’Allah.',
   finalMessageBengali: 'আপনাদের উপস্থিতি আমাদের আনন্দকে পূর্ণতা দেবে, ইনশাআল্লাহ।',
-  // Original closing warm-welcome lines preserved from previous project
-  originalWarmWelcome: 'Warm welcome by Md. Saifan Sadaf and family.',
-  originalWarmWelcomeBengali: 'মধুর অভ্যর্থনা জানাচ্ছেন মোঃ সাইফান সাদাফ এবং পরিবার।',
-  // Separate welcome page lines (exact as specified by user)
-  welcomePageEnglish: 'Warm welcome by Md. Saifan Sadaf and family.',
-  welcomePageBengali: 'সাঈফান সাদাফ ও পরিবারের পক্ষ থেকে উষ্ণ অভ্যর্থনা',
+  // Welcome screen greetings and introduction
+  salamEnglish: 'Assalamu Alaikum',
+  salamBengali: 'আসসালামু আলাইকুম',
+  welcomeIntro:
+    'We are delighted to welcome you to celebrate this special occasion with us.',
+  // Dedicated final-page family welcome lines
+  familyWelcome: 'Warm welcome by Md. Saifan Sadaf and family.',
+  familyWelcomeBengali: 'সাঈফান সাদাফ ও পরিবারের পক্ষ থেকে উষ্ণ অভ্যর্থনা',
 } as const

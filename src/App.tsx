@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import './App.css'
+import { CelestialBackground } from './components/CelestialBackground'
 import { Envelope } from './components/Envelope'
 import { InvitationCard } from './components/InvitationCard'
 import { MusicPlayer } from './components/MusicPlayer'
@@ -25,13 +26,15 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <CelestialBackground />
+
       <AnimatePresence mode="wait">
         {stage === 'envelope' && (
           <motion.div
             key="envelope"
             className="stage-wrap"
-            exit={{ opacity: 0, scale: reduced ? 1 : 1.02, filter: 'blur(6px)' }}
-            transition={{ duration: reduced ? 0.01 : 0.8, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: reduced ? 1 : 1.012, y: reduced ? 0 : -6 }}
+            transition={{ duration: reduced ? 0.01 : 0.5, ease: [0.22, 1, 0.36, 1] }}
           >
             <Envelope onOpen={handleOpen} />
           </motion.div>
@@ -41,10 +44,10 @@ export default function App() {
           <motion.div
             key="welcome"
             className="stage-wrap"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: reduced ? 0 : -20 }}
-            transition={{ duration: reduced ? 0.01 : 0.7 }}
+            initial={{ opacity: 0, y: reduced ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: reduced ? 0 : -14 }}
+            transition={{ duration: reduced ? 0.01 : 0.6, ease: [0.22, 1, 0.36, 1] }}
           >
             <InvitationCard initialView="welcome" onEnterInvitation={handleEnterInvitation} />
           </motion.div>
@@ -54,9 +57,9 @@ export default function App() {
           <motion.div
             key="invitation"
             className="stage-wrap"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: reduced ? 0.01 : 0.8 }}
+            initial={{ opacity: 0, y: reduced ? 0 : 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduced ? 0.01 : 0.65, ease: [0.22, 1, 0.36, 1] }}
           >
             <InvitationCard initialView="invitation" onEnterInvitation={() => {}} />
           </motion.div>

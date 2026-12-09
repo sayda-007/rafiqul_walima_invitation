@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
+import type { Variants } from 'framer-motion'
 import { MapPin, Phone, ChevronDown } from 'lucide-react'
 import { invitationData } from '../data/invitationData'
 import { Countdown } from './Countdown'
@@ -10,9 +11,6 @@ type Props = {
   initialView: 'welcome' | 'invitation'
   onEnterInvitation: () => void
 }
-
-const reveal = { hidden: { opacity: 0, y: 26 }, visible: { opacity: 1, y: 0 } }
-const revealScale = { hidden: { opacity: 0, scale: 0.96 }, visible: { opacity: 1, scale: 1 } }
 
 // The page may not be able to scroll far enough for the last section to cross
 // the reading line, so treat the bottom of the document as the final section.
@@ -36,8 +34,93 @@ const getActiveSectionIndex = (sections: HTMLElement[]) => {
 
 export function InvitationCard({ initialView, onEnterInvitation }: Props) {
   const reduced = useReducedMotion()
-  const ease = [0.22, 1, 0.36, 1] as const
-  const transition = { duration: reduced ? 0.01 : 0.8, ease }
+  const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
+  const dur = (seconds: number) => (reduced ? 0.01 : seconds)
+
+  const sectionVariants: Variants = {
+    hidden: { opacity: 0, y: reduced ? 0 : 20, scale: reduced ? 1 : 0.995 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: dur(0.5),
+        ease,
+        staggerChildren: reduced ? 0 : 0.055,
+        delayChildren: reduced ? 0 : 0.02,
+      },
+    },
+  }
+
+  const finalCardVariants: Variants = {
+    hidden: { opacity: 0, y: reduced ? 0 : 26, scale: reduced ? 1 : 0.985 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: dur(0.6),
+        ease,
+        staggerChildren: reduced ? 0 : 0.07,
+        delayChildren: reduced ? 0 : 0.03,
+      },
+    },
+  }
+
+  const itemVariants: Variants = {
+    hidden: { opacity: 0, y: reduced ? 0 : 14 },
+    visible: { opacity: 1, y: 0, transition: { duration: dur(0.45), ease } },
+  }
+
+  const softVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: dur(0.55), ease } },
+  }
+
+  const scaleVariants: Variants = {
+    hidden: { opacity: 0, scale: reduced ? 1 : 0.94 },
+    visible: { opacity: 1, scale: 1, transition: { duration: dur(0.6), ease } },
+  }
+
+  const lineVariants: Variants = {
+    hidden: { opacity: 0, scaleX: reduced ? 1 : 0 },
+    visible: { opacity: 1, scaleX: 1, transition: { duration: dur(0.5), ease } },
+  }
+
+  const groupVariants: Variants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: dur(0.4),
+        ease,
+        staggerChildren: reduced ? 0 : 0.05,
+      },
+    },
+  }
+
+  const ornamentVariants: Variants = {
+    hidden: { opacity: 0, y: reduced ? 0 : 8 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: { duration: dur(0.6), ease, delay: reduced ? 0 : 0.05 },
+    },
+  }
+
+  const footerVariants: Variants = {
+    hidden: { opacity: 0, y: reduced ? 0 : 16 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: dur(0.55),
+        ease,
+        staggerChildren: reduced ? 0 : 0.06,
+        delayChildren: reduced ? 0 : 0.03,
+      },
+    },
+  }
 
   const [onLastSection, setOnLastSection] = useState(false)
   const returningToTopRef = useRef(false)
@@ -145,35 +228,45 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="cover" className="invitation-section cover-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <p className="bismillah" dir="rtl" lang="ar">
+          <FrameOrnaments variants={ornamentVariants} />
+          <motion.p
+            className="bismillah"
+            dir="rtl"
+            lang="ar"
+            variants={softVariants}
+          >
             {invitationData.bismillah}
-          </p>
-          <p className="bismillah-english">{invitationData.bismillahEnglish}</p>
+          </motion.p>
+          <motion.p className="bismillah-english" variants={itemVariants}>
+            {invitationData.bismillahEnglish}
+          </motion.p>
 
-          <div className="cover-monogram-wrap">
+          <motion.div className="cover-monogram-wrap" variants={scaleVariants}>
             <RFMonogram className="cover-monogram" idPrefix="cover" />
-          </div>
+          </motion.div>
 
-          <p className="occasion-kicker">
+          <motion.p className="occasion-kicker" variants={itemVariants}>
             <span className="k-line" />
             <span className="k-text">Wedding Reception</span>
             <span className="k-line" />
-          </p>
-          <p className="occasion-bengali">({invitationData.occasionBengali})</p>
+          </motion.p>
+          <motion.p className="occasion-bengali" variants={itemVariants}>
+            ({invitationData.occasionBengali})
+          </motion.p>
 
-          <div className="greeting-block">
+          <motion.div className="greeting-block" variants={itemVariants}>
             <p className="greeting-en">{invitationData.greetingEnglish}</p>
             <p className="greeting-bn">{invitationData.greetingBengali}</p>
-          </div>
+          </motion.div>
 
-          <p className="welcome-message">{invitationData.welcomeMessage}</p>
+          <motion.p className="welcome-message" variants={itemVariants}>
+            {invitationData.welcomeMessage}
+          </motion.p>
         </motion.div>
       </section>
 
@@ -181,27 +274,26 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="couple" className="invitation-section couple-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="The Couple" />
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="The Couple" variants={itemVariants} />
 
           <div className="couple-layout">
-            <motion.div className="person-block" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ ...transition, delay: reduced ? 0 : 0.1 }}>
+            <motion.div className="person-block" variants={itemVariants}>
               <p className="person-role">Groom</p>
               <h2 className="person-name">{invitationData.groom}</h2>
               <p className="person-name-bn">{invitationData.groomBengali}</p>
             </motion.div>
 
-            <motion.div className="couple-monogram" variants={revealScale} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ ...transition, delay: reduced ? 0 : 0.2 }}>
+            <motion.div className="couple-monogram" variants={scaleVariants}>
               <RFMonogram className="couple-rf" idPrefix="couple" />
             </motion.div>
 
-            <motion.div className="person-block" variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true }} transition={{ ...transition, delay: reduced ? 0 : 0.3 }}>
+            <motion.div className="person-block" variants={itemVariants}>
               <p className="person-role">Bride</p>
               <h2 className="person-name">{invitationData.bride}</h2>
               <p className="person-name-bn">{invitationData.brideBengali}</p>
@@ -214,20 +306,26 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="event" className="invitation-section event-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="The Wedding Reception Celebration" />
-          <p className="event-date">{invitationData.date}</p>
-          <p className="event-weekday">{invitationData.weekday}</p>
-          <div className="event-date-divider" aria-hidden="true"><span /></div>
-          <p className="event-bengali-date">{invitationData.bengaliDate}</p>
-          <p className="event-hijri">{invitationData.hijriDate}</p>
-          <p className="event-tagline">{invitationData.eventTagline}</p>
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="The Wedding Reception Celebration" variants={itemVariants} />
+          <motion.p className="event-date" variants={scaleVariants}>{invitationData.date}</motion.p>
+          <motion.p className="event-weekday" variants={itemVariants}>{invitationData.weekday}</motion.p>
+          <motion.div
+            className="event-date-divider"
+            aria-hidden="true"
+            variants={lineVariants}
+            style={{ transformOrigin: 'center' }}
+          >
+            <span />
+          </motion.div>
+          <motion.p className="event-bengali-date" variants={itemVariants}>{invitationData.bengaliDate}</motion.p>
+          <motion.p className="event-hijri" variants={itemVariants}>{invitationData.hijriDate}</motion.p>
+          <motion.p className="event-tagline" variants={itemVariants}>{invitationData.eventTagline}</motion.p>
         </motion.div>
       </section>
 
@@ -235,24 +333,23 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="schedule" className="invitation-section schedule-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="Programme" />
-          <div className="timeline">
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="Programme" variants={itemVariants} />
+          <motion.div className="timeline" variants={groupVariants}>
             <div className="timeline-row">
-              <span className="timeline-time">{invitationData.feastTime}</span>
-              <span className="timeline-dot" aria-hidden="true" />
-              <div className="timeline-copy">
+              <motion.span className="timeline-time" variants={itemVariants}>{invitationData.feastTime}</motion.span>
+              <motion.span className="timeline-dot" aria-hidden="true" variants={scaleVariants} />
+              <motion.div className="timeline-copy" variants={itemVariants}>
                 <p className="timeline-label">{invitationData.feastLabel}</p>
                 <p className="timeline-bn">({invitationData.bengaliFeastTime})</p>
-              </div>
+              </motion.div>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       </section>
 
@@ -260,15 +357,16 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="countdown" className="invitation-section countdown-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="Countdown" />
-          <Countdown />
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="Countdown" variants={itemVariants} />
+          <motion.div variants={softVariants}>
+            <Countdown />
+          </motion.div>
         </motion.div>
       </section>
 
@@ -276,24 +374,23 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="venue" className="invitation-section venue-section" data-section>
         <motion.div
           className="card-frame card-frame-wide"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.15 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="Venue & Location" />
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="Venue & Location" variants={itemVariants} />
           <div className="venue-layout">
-            <div className="venue-image-wrap">
+            <motion.div className="venue-image-wrap" variants={scaleVariants}>
               <img
                 src={invitationData.venue.image}
                 alt="Royal venue entrance gate photographed for the Wedding Reception invitation"
                 loading="lazy"
                 className="venue-image"
               />
-            </div>
-            <div className="venue-copy">
+            </motion.div>
+            <motion.div className="venue-copy" variants={itemVariants}>
               <div className="venue-icon" aria-hidden="true">
                 <MapPin size={28} />
               </div>
@@ -303,7 +400,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
               <a className="venue-map-link" href={invitationData.venue.mapUrl} target="_blank" rel="noreferrer noopener">
                 Open in Google Maps
               </a>
-            </div>
+            </motion.div>
           </div>
         </motion.div>
       </section>
@@ -312,24 +409,28 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="contacts" className="invitation-section contacts-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="Contact" />
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="Contact" variants={itemVariants} />
           <div className="contact-list">
             {invitationData.contacts.map((person) => (
-              <a key={person.phone} href={`tel:${person.phone}`} className="contact-card">
+              <motion.a
+                key={person.phone}
+                href={`tel:${person.phone}`}
+                className="contact-card"
+                variants={itemVariants}
+              >
                 <span className="contact-icon" aria-hidden="true"><Phone size={20} /></span>
                 <span className="contact-body">
                   <span className="contact-name">{person.name}</span>
                   <span className="contact-bn">({person.bengaliName})</span>
                   <span className="contact-phone">{person.phone}</span>
                 </span>
-              </a>
+              </motion.a>
             ))}
           </div>
         </motion.div>
@@ -339,64 +440,101 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
       <section id="closing" className="invitation-section closing-section" data-section>
         <motion.div
           className="card-frame"
-          variants={reveal}
+          variants={sectionVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
-          transition={transition}
         >
-          <FrameOrnaments />
-          <SectionHeading title="Dua" />
-          <p className="dua-arabic" dir="rtl" lang="ar">{invitationData.dua.arabic}</p>
-          <p className="dua-english">{invitationData.dua.english}</p>
-          <p className="dua-bengali">{invitationData.dua.bengali}</p>
-          <p className="dua-reference">{invitationData.dua.reference}</p>
+          <FrameOrnaments variants={ornamentVariants} />
+          <SectionHeading title="Dua" variants={itemVariants} />
+          <motion.p className="dua-arabic" dir="rtl" lang="ar" variants={softVariants}>{invitationData.dua.arabic}</motion.p>
+          <motion.p className="dua-english" variants={itemVariants}>{invitationData.dua.english}</motion.p>
+          <motion.p className="dua-bengali" variants={itemVariants}>{invitationData.dua.bengali}</motion.p>
+          <motion.p className="dua-reference" variants={itemVariants}>{invitationData.dua.reference}</motion.p>
 
-          <div className="closing-divider" aria-hidden="true">
+          <motion.div
+            className="closing-divider"
+            aria-hidden="true"
+            variants={lineVariants}
+            style={{ transformOrigin: 'center' }}
+          >
             <span className="cd-line" />
             <span className="cd-gem" />
             <span className="cd-line" />
-          </div>
+          </motion.div>
 
-          <p className="closing-message">{invitationData.finalMessage}</p>
-          <p className="closing-message-bn">{invitationData.finalMessageBengali}</p>
-
-          <div className="original-warm-welcome">
-            <p className="original-warm-en">{invitationData.originalWarmWelcome}</p>
-            <p className="original-warm-bn">{invitationData.originalWarmWelcomeBengali}</p>
-          </div>
+          <motion.p className="closing-message" variants={itemVariants}>{invitationData.finalMessage}</motion.p>
+          <motion.p className="closing-message-bn" variants={itemVariants}>{invitationData.finalMessageBengali}</motion.p>
         </motion.div>
       </section>
 
-      <footer className="site-footer">
-        <RFMonogram className="footer-monogram" idPrefix="footer" />
-        <p className="footer-names">Rafiqul &amp; Farhana</p>
-        <p className="footer-date">16 January 2027</p>
-      </footer>
+      {/* FAMILY WELCOME / FINAL PAGE */}
+      <section
+        id="family-welcome"
+        className="invitation-section family-welcome-section"
+        data-section
+        aria-label="Family welcome"
+      >
+        <motion.div
+          className="card-frame family-welcome-card"
+          variants={finalCardVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <FrameOrnaments variants={ornamentVariants} />
+          <motion.div
+            className="closing-divider"
+            aria-hidden="true"
+            variants={lineVariants}
+            style={{ transformOrigin: 'center' }}
+          >
+            <span className="cd-line" />
+            <span className="cd-gem" />
+            <span className="cd-line" />
+          </motion.div>
+          <motion.p className="family-welcome-en" variants={itemVariants}>{invitationData.familyWelcome}</motion.p>
+          <motion.p className="family-welcome-bn" variants={itemVariants}>{invitationData.familyWelcomeBengali}</motion.p>
+        </motion.div>
+
+        <motion.footer
+          className="site-footer"
+          variants={footerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.2 }}
+        >
+          <motion.div variants={scaleVariants}>
+            <RFMonogram className="footer-monogram" idPrefix="footer" />
+          </motion.div>
+          <motion.p className="footer-names" variants={itemVariants}>Rafiqul &amp; Farhana</motion.p>
+          <motion.p className="footer-date" variants={itemVariants}>16 January 2027</motion.p>
+        </motion.footer>
+      </section>
     </main>
   )
 }
 
-function SectionHeading({ title }: { title: string }) {
+function SectionHeading({ title, variants }: { title: string; variants: Variants }) {
   return (
-    <div className="section-heading">
+    <motion.div className="section-heading" variants={variants}>
       <span className="sh-ornament" aria-hidden="true">❖</span>
       <h2 className="sh-title">{title}</h2>
       <span className="sh-line" aria-hidden="true" />
-    </div>
+    </motion.div>
   )
 }
 
-function FrameOrnaments() {
+function FrameOrnaments({ variants }: { variants: Variants }) {
   return (
-    <div className="frame-ornaments" aria-hidden="true">
+    <motion.div className="frame-ornaments" aria-hidden="true" variants={variants}>
       <Corner className="corner tl" />
       <Corner className="corner tr" />
       <Corner className="corner bl" />
       <Corner className="corner br" />
       <span className="frame-line frame-line-top" />
       <span className="frame-line frame-line-bottom" />
-    </div>
+    </motion.div>
   )
 }
 
