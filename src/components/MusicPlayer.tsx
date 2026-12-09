@@ -1,62 +1,97 @@
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Volume2, VolumeX } from 'lucide-react'
 
-type MusicPlayerProps = { shouldPlay: boolean }
+export type MusicPlayerHandle = {
+  /** Starts playback. Must be called from a user gesture (e.g. the Enter Invitation click). */
+  start: () => void
+}
 
-export function MusicPlayer({ shouldPlay }: MusicPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [available, setAvailable] = useState(true)
+type MusicPlayerProps = {
+  /** Shows the control only on the invitation card. The audio element stays mounted regardless. */
+  visible: boolean
+}
 
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (!shouldPlay) return
-    audio.volume = 0.25
-    audio.loop = true
-    const p = audio.play()
-    if (p) {
-      p.then(() => setPlaying(true)).catch(() => setPlaying(false))
-    }
-  }, [shouldPlay])
+const MUSIC_SRC = '/assets/background-music.mp3'
+const MUSIC_VOLUME = 0.25
 
-  const toggle = async () => {
-    if (!available) return
-    const audio = audioRef.current
-    if (!audio) return
-    if (playing) {
-      audio.pause()
-      setPlaying(false)
-    } else {
-      try {
-        audio.volume = 0.25
-        await audio.play()
-        setPlaying(true)
-      } catch {
-        setPlaying(false)
+export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
+  function MusicPlayer({ visible }, ref) {
+    const audioRef = useRef<HTMLAudioElement>(null)
+    const [playing, setPlaying] = useState(false)
+    const [available, setAvailable] = useState(true)
+
+    // Single place that applies the shared playback settings and starts/resumes the track.
+    const play = () => {
+      const audio = audioRef.current
+      if (!audio) return
+      audio.volume = MUSIC_VOLUME
+      audio.loop = true
+      // Resuming a paused <audio> continues from its currentTime; it never restarts the track.
+      const attempt = audio.play()
+      if (attempt) {
+        attempt.catch(() => {
+          // Autoplay restriction or decode/network error: leave the control in the OFF state.
+          setPlaying(false)
+        })
       }
     }
-  }
 
-  return (
-    <>
-      <audio
-        ref={audioRef}
-        src="/assets/background-music.mp3"
-        preload="none"
-        onError={() => setAvailable(false)}
-      />
-      {available && shouldPlay && (
-        <button
-          type="button"
-          className={`music-control ${playing ? 'is-playing' : ''}`}
-          onClick={toggle}
-          aria-label={playing ? 'Pause background music' : 'Play background music'}
-          title={playing ? 'Pause music' : 'Play music'}
-        >
-          {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
-        </button>
-      )}
-    </>
-  )
-}
+    useImperativeHandle(ref, () => ({ start: play }), [])
+
+    // Keep the control honest by mirroring the element's real playback events.
+    useEffect(() => {
+      const audio = audioRef.current
+      if (!audio) return
+
+      audio.volume = MUSIC_VOLUME
+      audio.loop = true
+
+      const handlePlay = () => setPlaying(true)
+      const handlePause = () => setPlaying(false)
+      const handleError = () => {
+        setAvailable(false)
+        setPlaying(false)
+      }
+
+      audio.addEventListener('play', handlePlay)
+      audio.addEventListener('pause', handlePause)
+      audio.addEventListener('error', handleError)
+
+      return () => {
+        audio.removeEventListener('play', handlePlay)
+        audio.removeEventListener('pause', handlePause)
+        audio.removeEventListener('error', handleError)
+      }
+    }, [])
+
+    const toggle = () => {
+      const audio = audioRef.current
+      if (!audio || !available) return
+      if (audio.paused) {
+        play()
+      } else {
+        audio.pause()
+      }
+    }
+
+    return (
+      <>
+        <audio ref={audioRef} src={MUSIC_SRC} preload="metadata" />
+        {visible && available && (
+          <button
+            type="button"
+            className={`music-control ${playing ? 'is-playing' : ''}`}
+            onClick={toggle}
+            aria-pressed={playing}
+            aria-label={playing ? 'Turn music off' : 'Turn music on'}
+            title={playing ? 'Turn music off' : 'Turn music on'}
+          >
+            <span className="music-control-icon" aria-hidden="true">
+              {playing ? <Volume2 size={18} /> : <VolumeX size={18} />}
+            </span>
+          </button>
+        )}
+      </>
+    )
+  },
+)

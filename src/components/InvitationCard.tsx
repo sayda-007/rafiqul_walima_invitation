@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { MapPin, Phone, ChevronDown } from 'lucide-react'
 import { invitationData } from '../data/invitationData'
@@ -13,21 +14,112 @@ type Props = {
 const reveal = { hidden: { opacity: 0, y: 26 }, visible: { opacity: 1, y: 0 } }
 const revealScale = { hidden: { opacity: 0, scale: 0.96 }, visible: { opacity: 1, scale: 1 } }
 
+// The page may not be able to scroll far enough for the last section to cross
+// the reading line, so treat the bottom of the document as the final section.
+const isAtDocumentEnd = () =>
+  window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+
+// Index of the section currently being read: the last one whose top has passed
+// the reading line. Reading from the live scroll position keeps manual scrolling
+// and smooth programmatic scrolling in sync.
+const getActiveSectionIndex = (sections: HTMLElement[]) => {
+  if (!sections.length) return 0
+  if (isAtDocumentEnd()) return sections.length - 1
+
+  const readingLine = window.innerHeight * 0.45
+  let activeIndex = 0
+  sections.forEach((section, index) => {
+    if (section.getBoundingClientRect().top <= readingLine) activeIndex = index
+  })
+  return activeIndex
+}
+
 export function InvitationCard({ initialView, onEnterInvitation }: Props) {
   const reduced = useReducedMotion()
   const ease = [0.22, 1, 0.36, 1] as const
   const transition = { duration: reduced ? 0.01 : 0.8, ease }
 
+  const [onLastSection, setOnLastSection] = useState(false)
+  const returningToTopRef = useRef(false)
+  const rafRef = useRef<number | null>(null)
+
   const nextSection = () => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'))
-    const y = window.scrollY + window.innerHeight * 0.35
-    let currentIndex = 0
-    sections.forEach((s, i) => {
-      if (s.offsetTop <= y) currentIndex = i
+    if (!sections.length) return
+
+    const currentIndex = getActiveSectionIndex(sections)
+
+    if (currentIndex >= sections.length - 1) {
+      if (window.scrollY <= 4) {
+        setOnLastSection(false)
+        return
+      }
+      // Hold the upward arrow while the smooth return-to-top scroll runs.
+      returningToTopRef.current = !reduced
+      if (reduced) setOnLastSection(false)
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+      return
+    }
+
+    sections[currentIndex + 1]?.scrollIntoView({
+      behavior: reduced ? 'auto' : 'smooth',
+      block: 'start',
     })
-    const target = sections[currentIndex + 1] ?? sections[0]
-    target?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
   }
+
+  // Track the active section from the actual scroll position so the arrow
+  // direction stays correct for manual scrolling as well as arrow clicks.
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'))
+    if (!sections.length) return
+
+    const syncSection = () => {
+      setOnLastSection(getActiveSectionIndex(sections) === sections.length - 1)
+    }
+
+    const update = () => {
+      if (returningToTopRef.current) {
+        if (window.scrollY <= 4) {
+          returningToTopRef.current = false
+          setOnLastSection(false)
+        }
+        return
+      }
+      syncSection()
+    }
+
+    const scheduleUpdate = () => {
+      if (rafRef.current !== null) return
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = null
+        update()
+      })
+    }
+
+    // Any manual scroll gesture takes over from the return-to-top animation.
+    const cancelLock = () => {
+      if (!returningToTopRef.current) return
+      returningToTopRef.current = false
+      scheduleUpdate()
+    }
+
+    update()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    window.addEventListener('wheel', cancelLock, { passive: true })
+    window.addEventListener('touchstart', cancelLock, { passive: true })
+    window.addEventListener('keydown', cancelLock)
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      window.removeEventListener('wheel', cancelLock)
+      window.removeEventListener('touchstart', cancelLock)
+      window.removeEventListener('keydown', cancelLock)
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+  }, [])
 
   if (initialView === 'welcome') {
     return <WelcomePage onContinue={onEnterInvitation} />
@@ -40,9 +132,14 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <span className="ambient ambient-b" />
       </div>
 
-      <button type="button" className="next-nav" onClick={nextSection} aria-label="Next section">
-        <ChevronDown size={22} />
-        <span className="next-nav-label">Next</span>
+      <button
+        type="button"
+        className={`next-nav ${onLastSection ? 'is-up' : ''}`}
+        onClick={nextSection}
+        aria-label={onLastSection ? 'Back to top' : 'Go to next section'}
+        title={onLastSection ? 'Back to top' : 'Next section'}
+      >
+        <ChevronDown size={22} className="next-nav-icon" aria-hidden="true" />
       </button>
 
       {/* COVER / INTRO */}

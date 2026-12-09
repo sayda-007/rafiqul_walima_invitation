@@ -1340,63 +1340,107 @@
   left: 22px;
   width: 48px;
   height: 48px;
+  padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(197, 161, 91, 0.6);
-  background: rgba(26, 13, 38, 0.88);
+  background:
+    linear-gradient(180deg, rgba(197, 161, 91, 0.07), rgba(0, 0, 0, 0.12)),
+    rgba(26, 13, 38, 0.9);
   color: var(--gold-light);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   z-index: 120;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(185,175,191,0.08);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  transition: all 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 .music-control:hover {
-  transform: scale(1.06);
-  background: rgba(45, 24, 65, 0.95);
+  transform: translateY(-2px);
+  background:
+    linear-gradient(180deg, rgba(197, 161, 91, 0.12), rgba(0, 0, 0, 0.12)),
+    rgba(45, 24, 65, 0.95);
   border-color: var(--gold-light);
 }
+.music-control:active {
+  transform: translateY(0) scale(0.96);
+}
+.music-control:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+.music-control-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  transition: color 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
 .music-control.is-playing {
-  box-shadow: 0 0 0 4px rgba(197,161,91,0.08), 0 8px 24px rgba(0,0,0,0.4);
+  border-color: rgba(228, 201, 137, 0.8);
+  box-shadow:
+    0 0 0 4px rgba(197, 161, 91, 0.08),
+    0 0 22px rgba(197, 161, 91, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.music-control.is-playing .music-control-icon {
+  filter: drop-shadow(0 0 6px rgba(228, 201, 137, 0.55));
+}
+.music-control:not(.is-playing) {
+  color: var(--silver-soft);
 }
 
 .next-nav {
   position: fixed;
   bottom: 22px;
   right: 22px;
-  min-width: 48px;
+  width: 48px;
   height: 48px;
-  padding: 0 16px;
-  border-radius: 999px;
+  padding: 0;
+  border-radius: 50%;
   border: 1px solid rgba(197, 161, 91, 0.6);
-  background: rgba(26, 13, 38, 0.88);
+  background:
+    linear-gradient(180deg, rgba(197, 161, 91, 0.07), rgba(0, 0, 0, 0.12)),
+    rgba(26, 13, 38, 0.9);
   color: var(--gold-light);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   z-index: 120;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(185,175,191,0.08);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  transition: all 0.25s ease;
-  font-family: var(--font-display);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 .next-nav:hover {
   transform: translateY(-2px);
-  background: rgba(45, 24, 65, 0.95);
+  background:
+    linear-gradient(180deg, rgba(197, 161, 91, 0.12), rgba(0, 0, 0, 0.12)),
+    rgba(45, 24, 65, 0.95);
   border-color: var(--gold-light);
 }
-.next-nav-label {
-  display: inline;
+.next-nav:active {
+  transform: translateY(0) scale(0.96);
 }
-.next-nav svg {
+.next-nav:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+.next-nav-icon {
+  display: block;
   flex: 0 0 auto;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.next-nav.is-up {
+  border-color: rgba(228, 201, 137, 0.8);
+  box-shadow:
+    0 0 0 4px rgba(197, 161, 91, 0.08),
+    0 0 22px rgba(197, 161, 91, 0.12),
+    0 8px 24px rgba(0, 0, 0, 0.4);
+}
+.next-nav.is-up .next-nav-icon {
+  transform: rotate(180deg);
 }
 
 /* ==========================================
@@ -1469,9 +1513,6 @@
   .timeline-time { text-align: center; }
   .timeline-dot { margin: 6px auto; }
   .timeline-dot::before, .timeline-dot::after { display: none; }
-
-  .next-nav-label { display: none; }
-  .next-nav { padding: 0; width: 48px; border-radius: 50%; }
 }
 
 @media (max-width: 420px) {
@@ -1494,8 +1535,18 @@
   .bismillah { font-size: 28px; }
   .sh-title { font-size: 20px; letter-spacing: 0.1em; }
   .count-value { font-size: 34px; }
-  .music-control { left: 14px; bottom: 14px; }
-  .next-nav { right: 14px; bottom: 14px; }
+  .music-control {
+    left: 14px;
+    bottom: 14px;
+    width: 44px;
+    height: 44px;
+  }
+  .next-nav {
+    right: 14px;
+    bottom: 14px;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
