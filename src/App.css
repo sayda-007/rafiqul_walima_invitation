@@ -1398,7 +1398,10 @@
   width: 48px;
   height: 48px;
   padding: 0;
+  overflow: hidden;
   border-radius: 50%;
+  font-size: 0;
+  line-height: 0;
   border: 1px solid rgba(197, 161, 91, 0.6);
   background:
     linear-gradient(180deg, rgba(197, 161, 91, 0.07), rgba(0, 0, 0, 0.12)),
@@ -1441,6 +1444,16 @@
 }
 .next-nav.is-up .next-nav-icon {
   transform: rotate(180deg);
+}
+/* Icon-only control: never render text or generated content inside it, even if
+   an older label element survives in a cached bundle. The accessible name comes
+   from the button's aria-label, which is not rendered. */
+.next-nav::before,
+.next-nav::after {
+  content: none;
+}
+.next-nav > :not(.next-nav-icon) {
+  display: none;
 }
 
 /* ==========================================

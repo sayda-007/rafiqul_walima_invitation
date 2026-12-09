@@ -137,7 +137,6 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         className={`next-nav ${onLastSection ? 'is-up' : ''}`}
         onClick={nextSection}
         aria-label={onLastSection ? 'Back to top' : 'Go to next section'}
-        title={onLastSection ? 'Back to top' : 'Next section'}
       >
         <ChevronDown size={22} className="next-nav-icon" aria-hidden="true" />
       </button>
