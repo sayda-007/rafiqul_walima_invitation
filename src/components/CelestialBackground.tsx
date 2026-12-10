@@ -96,6 +96,12 @@ const DUST_B = buildStarField({
   halo: true,
 })
 
+const SHOOTING_STARS = [
+  { top: '14%', left: '8%', delay: '0s', duration: '11s', angle: '18deg', travel: 260 },
+  { top: '28%', left: '62%', delay: '6.5s', duration: '13s', angle: '24deg', travel: 220 },
+  { top: '58%', left: '18%', delay: '14s', duration: '12s', angle: '16deg', travel: 240 },
+]
+
 /**
  * Fixed, GPU-friendly night sky shared by every stage. Decorative only, so it
  * sits behind the content, ignores pointer events and never hides the text.
@@ -112,6 +118,22 @@ export function CelestialBackground() {
       <div className="starfield starfield-near" style={{ backgroundImage: NEAR_STARS }} />
       <div className="starfield starfield-dust starfield-dust-a" style={{ backgroundImage: DUST_A }} />
       <div className="starfield starfield-dust starfield-dust-b" style={{ backgroundImage: DUST_B }} />
+      <div className="celestial-shooting">
+        {SHOOTING_STARS.map((star, index) => (
+          <span
+            key={index}
+            className="shooting-star"
+            style={{
+              top: star.top,
+              left: star.left,
+              animationDelay: star.delay,
+              animationDuration: star.duration,
+              ['--shoot-angle' as string]: star.angle,
+              ['--shoot-travel' as string]: `${star.travel}px`,
+            }}
+          />
+        ))}
+      </div>
       <div className="celestial-vignette" />
     </div>
   )

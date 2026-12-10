@@ -35,9 +35,9 @@ export function WelcomePage({ onContinue }: Props) {
         >
           <motion.div
             className="welcome-kicker"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
+            initial={reduced ? false : { opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.5, delay: reduced ? 0 : 0.18, ease }}
+            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.1, ease }}
           >
             <span className="welcome-kicker-line" />
             <span className="welcome-kicker-gem" />
@@ -47,18 +47,18 @@ export function WelcomePage({ onContinue }: Props) {
           <motion.h1
             id="welcome-heading"
             className="welcome-heading"
-            initial={reduced ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.6, delay: reduced ? 0 : 0.26, ease }}
+            initial={reduced ? false : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: reduced ? 0.01 : 0.5, delay: reduced ? 0 : 0.18, ease }}
           >
             {invitationData.salamEnglish}
           </motion.h1>
 
           <motion.div
             className="welcome-divider"
-            initial={reduced ? false : { opacity: 0, scaleX: 0.7 }}
+            initial={reduced ? false : { opacity: 0, scaleX: 0.6 }}
             animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: reduced ? 0.01 : 0.5, delay: reduced ? 0 : 0.38, ease }}
+            transition={{ duration: reduced ? 0.01 : 0.45, delay: reduced ? 0 : 0.28, ease }}
             aria-hidden="true"
           >
             <span className="wd-line" />
@@ -69,9 +69,9 @@ export function WelcomePage({ onContinue }: Props) {
           <motion.p
             className="welcome-bengali welcome-salam-bn"
             lang="bn"
-            initial={reduced ? false : { opacity: 0, y: 12 }}
+            initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.55, delay: reduced ? 0 : 0.46, ease }}
+            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.34, ease }}
           >
             {invitationData.salamBengali}
           </motion.p>
@@ -80,7 +80,7 @@ export function WelcomePage({ onContinue }: Props) {
             className="welcome-intro"
             initial={reduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.5, delay: reduced ? 0 : 0.56, ease }}
+            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.42, ease }}
           >
             {invitationData.welcomeIntro}
           </motion.p>
@@ -89,9 +89,9 @@ export function WelcomePage({ onContinue }: Props) {
             type="button"
             className="welcome-continue"
             onClick={onContinue}
-            initial={reduced ? false : { opacity: 0, y: 10 }}
+            initial={reduced ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.45, delay: reduced ? 0 : 0.68, ease }}
+            transition={{ duration: reduced ? 0.01 : 0.4, delay: reduced ? 0 : 0.52, ease }}
             whileHover={reduced ? undefined : { y: -2 }}
             whileTap={reduced ? undefined : { scale: 0.98 }}
           >

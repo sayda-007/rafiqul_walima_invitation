@@ -43,8 +43,8 @@ export function Envelope({ onOpen }: EnvelopeProps) {
   const open = () => {
     if (opening) return
     setOpening(true)
-    // The reveal choreography runs ~1.15s before the welcome stage takes over.
-    window.setTimeout(() => onOpen(), reduced ? 20 : 1150)
+    // The reveal choreography runs ~1.4s before the welcome stage takes over.
+    window.setTimeout(() => onOpen(), reduced ? 20 : 1400)
   }
 
   return (
@@ -196,11 +196,13 @@ export function Envelope({ onOpen }: EnvelopeProps) {
               }}
               aria-label="Open the wedding invitation"
               disabled={opening}
-              whileHover={!opening && !reduced ? { scale: 1.045 } : undefined}
-              whileTap={!opening && !reduced ? { scale: 0.97 } : undefined}
+              whileHover={!opening && !reduced ? { scale: 1.035 } : undefined}
+              whileTap={!opening && !reduced ? { scale: 0.98 } : undefined}
             >
+              <span className="seal-wax-texture" aria-hidden="true" />
               <span className="seal-outer-ring" aria-hidden="true" />
               <span className="seal-inner-ring" aria-hidden="true" />
+              <span className="seal-notches" aria-hidden="true" />
               <span className="seal-glow" aria-hidden="true" />
               <RFMonogram className="seal-monogram" idPrefix="seal" />
               <span className="seal-shimmer" aria-hidden="true" />
