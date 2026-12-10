@@ -361,7 +361,12 @@ export function Envelope({ onOpen }: EnvelopeProps) {
 /** Silver Victorian corner filigree, mirrored by CSS for the other corners. */
 function FiligreeCorner({ className }: { className: string }) {
   return (
-    <svg className={className} viewBox="0 0 160 160" aria-hidden="true">
+    <svg
+      className={className}
+      viewBox="0 0 160 160"
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
       <g fill="none" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round">
         <path d="M3 157 V32 Q3 3 32 3 H157" />
         <path d="M10 150 V35 Q10 10 35 10 H150" opacity=".55" />

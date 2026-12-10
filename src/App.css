@@ -411,9 +411,9 @@
 
 .envelope {
   position: relative;
-  width: min(740px, calc(100vw - 32px));
+  width: min(740px, calc(100vw - 32px), 104svh);
   aspect-ratio: 4 / 3;
-  max-height: 78svh;
+  max-height: none;
   border-radius: 6px;
   isolation: isolate;
   transform-style: preserve-3d;
@@ -504,7 +504,7 @@
 
 .env-border {
   position: absolute;
-  inset: 16px;
+  inset: clamp(12px, 2.16%, 16px);
   border: 1px solid rgba(185, 175, 191, 0.42);
   border-radius: 3px;
   box-shadow: inset 0 0 0 1px rgba(197, 161, 91, 0.12);
@@ -514,7 +514,7 @@
 
 .env-border-inner {
   position: absolute;
-  inset: 24px;
+  inset: clamp(18px, 3.24%, 24px);
   border: 1px solid rgba(197, 161, 91, 0.26);
   border-radius: 2px;
   z-index: 5;
@@ -537,8 +537,9 @@
 /* Envelope corner ornaments */
 .env-corner {
   position: absolute;
-  width: clamp(78px, 14vw, 148px);
-  height: clamp(78px, 14vw, 148px);
+  width: clamp(58px, 20%, 148px);
+  aspect-ratio: 1;
+  height: auto;
   z-index: 7;
   color: rgba(208, 199, 219, 0.9);
   pointer-events: none;
@@ -1150,7 +1151,7 @@
 .envelope-spark.is-star[data-tone="silver"]::before,
 .envelope-spark.is-star[data-tone="silver"]::after {
   background: linear-gradient(90deg, transparent, rgba(248,245,252,0.98), transparent);
-  box-shadow: 0 0 8px rgba(220,212,235,0.55);
+  box-shadow: 0 0 8px rgba(220, 212, 235, 0.55);
 }
 @keyframes sparkBurst {
   0% {
@@ -1499,6 +1500,7 @@
     linear-gradient(135deg, #2b1642 0%, #211033 35%, #29143d 65%, #1d0e2e 100%);
   border: 1px solid rgba(197, 161, 91, 0.32);
   box-shadow:
+    
     0 20px 60px rgba(0,0,0,0.5),
     inset 0 0 0 1px rgba(185,175,191,0.10),
     0 0 0 1px rgba(0,0,0,0.35);
@@ -2215,7 +2217,7 @@
 
 .closing-message {
   font-family: var(--font-serif);
-  font-size: clamp(20px, 3.2vw, 32px);
+  font-size: clamp(20px, 3vw, 32px);
   color: #efe6d5;
   line-height: 1.7;
   margin-bottom: 10px;
@@ -2270,7 +2272,9 @@
 .site-footer {
   position: relative;
   z-index: 1;
-  padding: 36px 20px calc(140px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  width: 100%;
+  padding: 36px calc(20px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
   text-align: center;
   background: linear-gradient(180deg, transparent, rgba(16,8,23,0.8));
 }
@@ -2438,18 +2442,12 @@
 
 @media (max-width: 700px) {
   .envelope {
-    width: min(760px, calc(100vw - 20px));
-    aspect-ratio: 4 / 3.4;
-    max-height: 74svh;
+    width: min(740px, calc(100vw - 20px), 104svh);
   }
-  .env-corner {
-    width: clamp(58px, 18vw, 90px);
-    height: clamp(58px, 18vw, 90px);
-  }
-  .env-border { inset: 12px; }
-  .env-border-inner { inset: 19px; }
+  .env-border { inset: clamp(12px, 2.16%, 16px); }
+  .env-border-inner { inset: clamp(18px, 3.24%, 24px); }
   .env-flap-top { left: 0; right: 0; top: 0; height: 52%; }
-  .env-flap-bottom { height: 55%; }
+  .env-flap-bottom { height: 54%; }
   .env-letter { left: 8%; right: 8%; top: 12%; height: 76%; }
   .env-letter-names { font-size: clamp(19px, 4.6vw, 28px); }
   .env-letter-mono { width: 46px; height: 46px; margin-bottom: 6px; }
@@ -2497,9 +2495,6 @@
 }
 
 @media (max-width: 420px) {
-  .envelope {
-    aspect-ratio: 4 / 3.55;
-  }
   .seal-area { top: 52%; gap: 9px; }
   .wax-seal { width: 100px; height: 100px; }
   .env-letter { top: 10%; height: 80%; }
