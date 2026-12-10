@@ -2295,6 +2295,15 @@
   color: #c9bdd4;
   text-transform: uppercase;
 }
+.creator-credit {
+  margin: 18px auto 0;
+  font-family: var(--font-serif);
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.12em;
+  color: #d5c9b7;
+  opacity: 0.68;
+}
 
 /* ==========================================
    MUSIC CONTROL & NAV
@@ -2469,6 +2478,11 @@
   }
   .contact-card {
     padding: 20px 16px;
+  }
+  .creator-credit {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    margin-top: 16px;
   }
 
   .timeline-row {
