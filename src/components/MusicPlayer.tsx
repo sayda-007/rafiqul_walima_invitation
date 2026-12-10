@@ -12,7 +12,8 @@ type MusicPlayerProps = {
 }
 
 const MUSIC_SRC = '/assets/background-music.mp3'
-const MUSIC_VOLUME = 0.25
+// ~68% configured volume (audible on mobile). This cannot override device hardware/mute settings.
+const MUSIC_VOLUME = 0.68
 
 export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
   function MusicPlayer({ visible }, ref) {

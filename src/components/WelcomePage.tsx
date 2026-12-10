@@ -7,6 +7,9 @@ type Props = { onContinue: () => void }
 export function WelcomePage({ onContinue }: Props) {
   const reduced = useReducedMotion()
   const ease = [0.22, 1, 0.36, 1] as const
+  const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches
+  const d = (desktop: number, mobile: number) => (reduced ? 0.01 : (isMobile ? mobile : desktop))
+  const y = (desktop: number, mobile: number) => (reduced ? 0 : (isMobile ? mobile : desktop))
 
   return (
     <section className="welcome-screen" aria-labelledby="welcome-heading">
@@ -35,9 +38,9 @@ export function WelcomePage({ onContinue }: Props) {
         >
           <motion.div
             className="welcome-kicker"
-            initial={reduced ? false : { opacity: 0, y: -10 }}
+            initial={reduced ? false : { opacity: 0, y: y(-10, -6) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.1, ease }}
+            transition={{ duration: d(0.4, 0.3), delay: reduced ? 0 : 0.08, ease }}
           >
             <span className="welcome-kicker-line" />
             <span className="welcome-kicker-gem" />
@@ -47,18 +50,18 @@ export function WelcomePage({ onContinue }: Props) {
           <motion.h1
             id="welcome-heading"
             className="welcome-heading"
-            initial={reduced ? false : { opacity: 0, scale: 0.97 }}
+            initial={reduced ? false : { opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: reduced ? 0.01 : 0.5, delay: reduced ? 0 : 0.18, ease }}
+            transition={{ duration: d(0.46, 0.34), delay: reduced ? 0 : 0.14, ease }}
           >
             {invitationData.salamEnglish}
           </motion.h1>
 
           <motion.div
             className="welcome-divider"
-            initial={reduced ? false : { opacity: 0, scaleX: 0.6 }}
+            initial={reduced ? false : { opacity: 0, scaleX: 0.7 }}
             animate={{ opacity: 1, scaleX: 1 }}
-            transition={{ duration: reduced ? 0.01 : 0.45, delay: reduced ? 0 : 0.28, ease }}
+            transition={{ duration: d(0.42, 0.3), delay: reduced ? 0 : 0.22, ease }}
             aria-hidden="true"
           >
             <span className="wd-line" />
@@ -69,18 +72,18 @@ export function WelcomePage({ onContinue }: Props) {
           <motion.p
             className="welcome-bengali welcome-salam-bn"
             lang="bn"
-            initial={reduced ? false : { opacity: 0, y: 10 }}
+            initial={reduced ? false : { opacity: 0, y: y(10, 6) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.34, ease }}
+            transition={{ duration: d(0.4, 0.3), delay: reduced ? 0 : 0.28, ease }}
           >
             {invitationData.salamBengali}
           </motion.p>
 
           <motion.p
             className="welcome-intro"
-            initial={reduced ? false : { opacity: 0, y: 10 }}
+            initial={reduced ? false : { opacity: 0, y: y(10, 6) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.42, delay: reduced ? 0 : 0.42, ease }}
+            transition={{ duration: d(0.4, 0.3), delay: reduced ? 0 : 0.34, ease }}
           >
             {invitationData.welcomeIntro}
           </motion.p>
@@ -89,9 +92,9 @@ export function WelcomePage({ onContinue }: Props) {
             type="button"
             className="welcome-continue"
             onClick={onContinue}
-            initial={reduced ? false : { opacity: 0, y: 8 }}
+            initial={reduced ? false : { opacity: 0, y: y(8, 5) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduced ? 0.01 : 0.4, delay: reduced ? 0 : 0.52, ease }}
+            transition={{ duration: d(0.38, 0.28), delay: reduced ? 0 : 0.42, ease }}
             whileHover={reduced ? undefined : { y: -2 }}
             whileTap={reduced ? undefined : { scale: 0.98 }}
           >

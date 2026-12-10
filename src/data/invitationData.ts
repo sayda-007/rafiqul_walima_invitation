@@ -60,5 +60,5 @@ export const invitationData = {
     'We are delighted to welcome you to celebrate this special occasion with us.',
   // Dedicated final-page family welcome lines
   familyWelcome: 'Warm welcome by Md. Saifan Sadaf and family.',
-  familyWelcomeBengali: 'সাঈফান সাদাফ ও পরিবারের পক্ষ থেকে উষ্ণ অভ্যর্থনা',
+  familyWelcomeBengali: 'মোঃ সাঈফান সাদাফ ও পরিবারের পক্ষ থেকে উষ্ণ অভ্যর্থনা',
 } as const

@@ -1,3 +1,3 @@
-﻿export const PRODUCTION_SITE_URL = 'https://YOUR-PRODUCTION-DOMAIN.COM'
-// Update this single value once the real HTTPS production domain is known.
-// Do not invent a domain; social crawlers need an absolute https URL.
+﻿export const PRODUCTION_SITE_URL = 'https://rafiqul-weds-farhana.vercel.app'
+
+// Production domain for canonical and social metadata. Keep in sync with index.html.

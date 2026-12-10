@@ -64,6 +64,7 @@ export function Envelope({ onOpen }: EnvelopeProps) {
         {/* Envelope body layers */}
         <div className="env-back" aria-hidden="true" />
         <div className="env-texture" aria-hidden="true" />
+        <div className="env-liner" aria-hidden="true" />
 
         {/* The invitation card that rises out of the pocket */}
         <div className="env-letter" aria-hidden="true">
@@ -139,37 +140,46 @@ export function Envelope({ onOpen }: EnvelopeProps) {
         </svg>
 
         {/* Pocket folds */}
+        <div className="env-pocket-shadow" aria-hidden="true" />
         <div className="env-flap env-flap-left" aria-hidden="true" />
         <div className="env-flap env-flap-right" aria-hidden="true" />
-        <div className="env-flap env-flap-bottom" aria-hidden="true" />
+        <div className="env-flap env-flap-bottom" aria-hidden="true">
+          <span className="env-pocket-edge" aria-hidden="true" />
+          <span className="env-pocket-notch" aria-hidden="true" />
+        </div>
 
         {/* The real top flap, hinged on the top edge and opened in 3D */}
         <svg
           className="env-flap-top"
-          viewBox="0 0 100 60"
+          viewBox="0 0 100 62"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="env-flap-gold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#3c2158" />
-              <stop offset="48%" stopColor="#2b1442" />
-              <stop offset="100%" stopColor="#1d0d30" />
+            <linearGradient id="env-flap-gold" x1="0.1" y1="0" x2="0.9" y2="1">
+              <stop offset="0%" stopColor="#452563" />
+              <stop offset="45%" stopColor="#2f1848" />
+              <stop offset="100%" stopColor="#1f0f33" />
+            </linearGradient>
+            <linearGradient id="env-flap-sheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(255,255,255,0.08)" />
+              <stop offset="55%" stopColor="rgba(255,255,255,0)" />
             </linearGradient>
           </defs>
-          <path d="M1 2 H99 L50 58 Z" fill="url(#env-flap-gold)" />
+          <path d="M0 0 H100 L50 62 Z" fill="url(#env-flap-gold)" />
+          <path d="M0 0 H100 L50 62 Z" fill="url(#env-flap-sheen)" />
           <path
-            d="M1 2 H99 L50 58 Z"
+            d="M0 0 H100 L50 62 Z"
             fill="none"
-            stroke="rgba(185, 175, 191, 0.55)"
-            strokeWidth="1"
+            stroke="rgba(185, 175, 191, 0.28)"
+            strokeWidth="0.9"
             vectorEffect="non-scaling-stroke"
           />
           <path
-            d="M7 5 H93 L50 52 Z"
+            d="M8 8 H92 L50 54 Z"
             fill="none"
-            stroke="rgba(197, 161, 91, 0.28)"
-            strokeWidth="1"
+            stroke="rgba(197, 161, 91, 0.2)"
+            strokeWidth="0.9"
             vectorEffect="non-scaling-stroke"
           />
         </svg>

@@ -37,69 +37,74 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
   const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
   const dur = (seconds: number) => (reduced ? 0.01 : seconds)
 
+  const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches;
+  const d = (desktop: number, mobile: number) => dur(isMobile ? mobile : desktop);
+  const y = (desktop: number, mobile = Math.max(6, Math.round(desktop * 0.55))) => (reduced ? 0 : (isMobile ? mobile : desktop));
+  const x = (desktop: number, mobile = Math.max(6, Math.round(desktop * 0.55))) => (reduced ? 0 : (isMobile ? mobile : desktop));
+
   const sectionVariants: Variants = {
-    hidden: { opacity: 0, y: reduced ? 0 : 16, scale: reduced ? 1 : 0.996 },
+    hidden: { opacity: 0, y: y(16, 10), scale: reduced ? 1 : 0.997 },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        duration: dur(0.48),
+        duration: d(0.46, 0.34),
         ease,
-        staggerChildren: reduced ? 0 : 0.06,
+        staggerChildren: reduced ? 0 : (isMobile ? 0.045 : 0.06),
         delayChildren: reduced ? 0 : 0.02,
       },
     },
   }
 
   const finalCardVariants: Variants = {
-    hidden: { opacity: 0, y: reduced ? 0 : 18, scale: reduced ? 1 : 0.988 },
+    hidden: { opacity: 0, y: y(18, 10), scale: reduced ? 1 : 0.992 },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        duration: dur(0.52),
+        duration: d(0.5, 0.36),
         ease,
-        staggerChildren: reduced ? 0 : 0.07,
+        staggerChildren: reduced ? 0 : (isMobile ? 0.05 : 0.07),
         delayChildren: reduced ? 0 : 0.02,
       },
     },
   }
 
   const itemVariants: Variants = {
-    hidden: { opacity: 0, y: reduced ? 0 : 12 },
-    visible: { opacity: 1, y: 0, transition: { duration: dur(0.42), ease } },
+    hidden: { opacity: 0, y: y(12, 8) },
+    visible: { opacity: 1, y: 0, transition: { duration: d(0.4, 0.3), ease } },
   }
 
   const revealDownVariants: Variants = {
-    hidden: { opacity: 0, y: reduced ? 0 : -12 },
-    visible: { opacity: 1, y: 0, transition: { duration: dur(0.42), ease } },
+    hidden: { opacity: 0, y: y(-12, -8) },
+    visible: { opacity: 1, y: 0, transition: { duration: d(0.4, 0.3), ease } },
   }
 
   const softVariants: Variants = {
     hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: dur(0.45), ease } },
+    visible: { opacity: 1, transition: { duration: d(0.42, 0.3), ease } },
   }
 
   const scaleVariants: Variants = {
-    hidden: { opacity: 0, scale: reduced ? 1 : 0.95 },
-    visible: { opacity: 1, scale: 1, transition: { duration: dur(0.5), ease } },
+    hidden: { opacity: 0, scale: reduced ? 1 : (isMobile ? 0.985 : 0.95) },
+    visible: { opacity: 1, scale: 1, transition: { duration: d(0.48, 0.34), ease } },
   }
 
   const lineVariants: Variants = {
-    hidden: { opacity: 0, scaleX: reduced ? 1 : 0 },
-    visible: { opacity: 1, scaleX: 1, transition: { duration: dur(0.45), ease } },
+    hidden: { opacity: 0, scaleX: reduced ? 1 : 0.2 },
+    visible: { opacity: 1, scaleX: 1, transition: { duration: d(0.42, 0.3), ease } },
   }
 
   const riseLeftVariants: Variants = {
-    hidden: { opacity: 0, x: reduced ? 0 : -18, y: reduced ? 0 : 4 },
-    visible: { opacity: 1, x: 0, y: 0, transition: { duration: dur(0.48), ease } },
+    hidden: { opacity: 0, x: x(-18, -10), y: y(4, 3) },
+    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.44, 0.32), ease } },
   }
 
   const riseRightVariants: Variants = {
-    hidden: { opacity: 0, x: reduced ? 0 : 18, y: reduced ? 0 : 4 },
-    visible: { opacity: 1, x: 0, y: 0, transition: { duration: dur(0.48), ease } },
+    hidden: { opacity: 0, x: x(18, 10), y: y(4, 3) },
+    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.44, 0.32), ease } },
   }
 
   const groupVariants: Variants = {
@@ -107,20 +112,20 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
     visible: {
       opacity: 1,
       transition: {
-        duration: dur(0.4),
+        duration: d(0.36, 0.28),
         ease,
-        staggerChildren: reduced ? 0 : 0.06,
+        staggerChildren: reduced ? 0 : (isMobile ? 0.045 : 0.06),
       },
     },
   }
 
   const ornamentVariants: Variants = {
-    hidden: { opacity: 0, scale: reduced ? 1 : 0.97, rotate: reduced ? 0 : -1.5 },
+    hidden: { opacity: 0, scale: reduced ? 1 : 0.985, rotate: reduced ? 0 : (isMobile ? -0.6 : -1.2) },
     visible: {
       opacity: 1,
       scale: 1,
       rotate: 0,
-      transition: { duration: dur(0.6), ease, delay: reduced ? 0 : 0.04 },
+      transition: { duration: d(0.52, 0.34), ease, delay: reduced ? 0 : 0.03 },
     },
   }
 
@@ -245,9 +250,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <motion.p
@@ -291,9 +296,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="The Couple" variants={revealDownVariants} />
@@ -323,9 +328,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="The Wedding Reception Celebration" variants={revealDownVariants} />
@@ -350,9 +355,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Programme" variants={revealDownVariants} />
@@ -374,9 +379,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Countdown" variants={revealDownVariants} />
@@ -391,9 +396,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame card-frame-wide"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.1, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Venue & Location" variants={revealDownVariants} />
@@ -426,9 +431,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Contact" variants={revealDownVariants} />
@@ -457,9 +462,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame"
           variants={sectionVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Dua" variants={revealDownVariants} />
@@ -494,9 +499,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.div
           className="card-frame family-welcome-card"
           variants={finalCardVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <motion.div
@@ -516,9 +521,9 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <motion.footer
           className="site-footer"
           variants={footerVariants}
-          initial="hidden"
+          initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
         >
           <motion.div variants={scaleVariants}>
             <RFMonogram className="footer-monogram" idPrefix="footer" />

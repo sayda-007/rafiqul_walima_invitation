@@ -35,63 +35,64 @@ function buildStarField({ count, seed, min, max, colors, halo }: Field): string 
 }
 
 const SILVER_STARS = buildStarField({
-  count: 64,
+  count: 72,
   seed: 7123,
   min: 0.7,
-  max: 1.25,
+  max: 1.35,
   colors: [
-    'rgba(226, 219, 236, 0.55)',
-    'rgba(206, 197, 220, 0.42)',
-    'rgba(240, 236, 248, 0.66)',
+    'rgba(236, 230, 244, 0.82)',
+    'rgba(214, 205, 228, 0.68)',
+    'rgba(248, 244, 252, 0.92)',
   ],
 })
 
 const CHAMPAGNE_STARS = buildStarField({
-  count: 30,
+  count: 40,
   seed: 19471,
   min: 0.9,
-  max: 1.6,
+  max: 1.8,
   colors: [
-    'rgba(228, 201, 137, 0.55)',
-    'rgba(243, 231, 194, 0.62)',
-    'rgba(197, 161, 91, 0.45)',
+    'rgba(228, 201, 137, 0.82)',
+    'rgba(243, 231, 194, 0.9)',
+    'rgba(214, 182, 112, 0.72)',
   ],
 })
 
 const NEAR_STARS = buildStarField({
-  count: 14,
+  count: 20,
   seed: 33857,
-  min: 1.6,
-  max: 2.6,
+  min: 1.8,
+  max: 3.2,
   colors: [
-    'rgba(240, 232, 248, 0.7)',
-    'rgba(228, 201, 137, 0.65)',
-    'rgba(255, 248, 226, 0.78)',
+    'rgba(246, 240, 252, 0.95)',
+    'rgba(243, 226, 170, 0.9)',
+    'rgba(255, 248, 226, 0.98)',
   ],
   halo: true,
 })
 
 const DUST_A = buildStarField({
-  count: 22,
+  count: 28,
   seed: 51229,
-  min: 1.4,
-  max: 3,
+  min: 1.6,
+  max: 3.4,
   colors: [
-    'rgba(228, 201, 137, 0.22)',
-    'rgba(226, 219, 236, 0.2)',
-    'rgba(197, 161, 91, 0.18)',
+    'rgba(228, 201, 137, 0.3)',
+    'rgba(236, 228, 246, 0.26)',
+    'rgba(197, 161, 91, 0.24)',
   ],
   halo: true,
 })
 
 const DUST_B = buildStarField({
-  count: 18,
+  count: 24,
   seed: 87311,
-  min: 1.2,
-  max: 2.4,
+  min: 1.3,
+  max: 2.8,
   colors: [
-    'rgba(226, 219, 236, 0.16)',
-    'rgba(243, 231, 194, 0.16)',
+    'rgba(236, 228, 246, 0.24)',
+    'rgba(243, 231, 194, 0.24)',
+    'rgba(210, 195, 230, 0.2)',
   ],
   halo: true,
 })
@@ -101,6 +102,22 @@ const SHOOTING_STARS = [
   { top: '28%', left: '62%', delay: '6.5s', duration: '13s', angle: '24deg', travel: 220 },
   { top: '58%', left: '18%', delay: '14s', duration: '12s', angle: '16deg', travel: 240 },
 ]
+
+const FIREWORKS = [
+  { top: '16%', left: '14%', delay: '1.2s', duration: '10.5s', scale: 1.05, tone: 'gold' as const },
+  { top: '22%', left: '78%', delay: '7.2s', duration: '11.5s', scale: 0.95, tone: 'silver' as const },
+  { top: '60%', left: '74%', delay: '14s', duration: '10.8s', scale: 0.9, tone: 'gold' as const },
+]
+
+const FIREWORK_RAYS = Array.from({ length: 16 }, (_, i) => ({
+  angle: i * 22.5,
+  len: 22 + (i % 3) * 8,
+  delay: (i % 4) * 0.02,
+}))
+const FIREWORK_SPARKS = Array.from({ length: 8 }, (_, i) => ({
+  angle: i * 45 + 12,
+  dist: 26 + (i % 2) * 10,
+}))
 
 /**
  * Fixed, GPU-friendly night sky shared by every stage. Decorative only, so it
@@ -118,6 +135,51 @@ export function CelestialBackground() {
       <div className="starfield starfield-near" style={{ backgroundImage: NEAR_STARS }} />
       <div className="starfield starfield-dust starfield-dust-a" style={{ backgroundImage: DUST_A }} />
       <div className="starfield starfield-dust starfield-dust-b" style={{ backgroundImage: DUST_B }} />
+
+      <div className="celestial-fireworks">
+        {FIREWORKS.map((fw, index) => (
+          <span
+            key={index}
+            className={`firework firework-${fw.tone}`}
+            style={{
+              top: fw.top,
+              left: fw.left,
+              animationDelay: fw.delay,
+              animationDuration: fw.duration,
+              ['--fw-scale' as string]: String(fw.scale),
+            }}
+          >
+            <span className="firework-launch" />
+            <span className="firework-burst">
+              <span className="firework-core" />
+              {FIREWORK_RAYS.map((ray) => (
+                <span
+                  key={ray.angle}
+                  className="firework-ray"
+                  style={{
+                    ['--ray-angle' as string]: `${ray.angle}deg`,
+                    ['--ray-len' as string]: `${ray.len}px`,
+                    ['--ray-delay' as string]: `${ray.delay}s`,
+                  }}
+                />
+              ))}
+              {FIREWORK_SPARKS.map((spark) => (
+                <span
+                  key={spark.angle}
+                  className="firework-spark"
+                  style={{
+                    ['--spark-angle' as string]: `${spark.angle}deg`,
+                    ['--spark-dist' as string]: `${spark.dist}px`,
+                  }}
+                />
+              ))}
+              <span className="firework-ring" />
+              <span className="firework-ring firework-ring-outer" />
+            </span>
+          </span>
+        ))}
+      </div>
+
       <div className="celestial-shooting">
         {SHOOTING_STARS.map((star, index) => (
           <span
