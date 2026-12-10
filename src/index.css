@@ -41,7 +41,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Native, immediate scrolling; the arrow buttons request smooth scrolling explicitly. */
   width: 100%;
   overflow-x: hidden;
   background: var(--bg-0);

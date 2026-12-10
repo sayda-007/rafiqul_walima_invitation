@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import type { Variants } from 'framer-motion'
-import { MapPin, Phone, ChevronDown } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { MapPin, Phone } from 'lucide-react'
 import { invitationData } from '../data/invitationData'
 import { Countdown } from './Countdown'
 import { RFMonogram } from './RFMonogram'
@@ -12,218 +12,129 @@ type Props = {
   onEnterInvitation: () => void
 }
 
-// The page may not be able to scroll far enough for the last section to cross
-// the reading line, so treat the bottom of the document as the final section.
-const isAtDocumentEnd = () =>
-  window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-
-// Index of the section currently being read: the last one whose top has passed
-// the reading line. Reading from the live scroll position keeps manual scrolling
-// and smooth programmatic scrolling in sync.
-const getActiveSectionIndex = (sections: HTMLElement[]) => {
-  if (!sections.length) return 0
-  if (isAtDocumentEnd()) return sections.length - 1
-
-  const readingLine = window.innerHeight * 0.45
-  let activeIndex = 0
-  sections.forEach((section, index) => {
-    if (section.getBoundingClientRect().top <= readingLine) activeIndex = index
-  })
-  return activeIndex
-}
 
 export function InvitationCard({ initialView, onEnterInvitation }: Props) {
   const reduced = useReducedMotion()
   const ease: [number, number, number, number] = [0.22, 1, 0.36, 1]
   const dur = (seconds: number) => (reduced ? 0.01 : seconds)
 
-  const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches;
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 700px)').matches,
+  )
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 700px)')
+    const sync = () => setIsMobile(query.matches)
+    query.addEventListener('change', sync)
+    return () => query.removeEventListener('change', sync)
+  }, [])
+
+  // Mobile: one clean fade-rise per card. Desktop: refined per-element variety.
   const d = (desktop: number, mobile: number) => dur(isMobile ? mobile : desktop);
-  const y = (desktop: number, mobile = Math.max(6, Math.round(desktop * 0.55))) => (reduced ? 0 : (isMobile ? mobile : desktop));
-  const x = (desktop: number, mobile = Math.max(6, Math.round(desktop * 0.55))) => (reduced ? 0 : (isMobile ? mobile : desktop));
+  const y = (desktop: number, mobile = Math.max(8, Math.round(desktop * 0.6))) => (reduced ? 0 : (isMobile ? mobile : desktop));
+  const x = (desktop: number) => (reduced || isMobile ? 0 : desktop); // no horizontal sliding on mobile
+  // On mobile the card itself carries the reveal; children stay static so nothing fights or re-staggers.
+  const child = (variants: Variants): Variants | undefined => (isMobile ? undefined : variants)
 
   const sectionVariants: Variants = {
-    hidden: { opacity: 0, y: y(16, 10), scale: reduced ? 1 : 0.997 },
+    hidden: { opacity: 0, y: y(16, 12) },
     visible: {
       opacity: 1,
       y: 0,
-      scale: 1,
       transition: {
-        duration: d(0.46, 0.34),
+        duration: d(0.5, 0.42),
         ease,
-        staggerChildren: reduced ? 0 : (isMobile ? 0.045 : 0.06),
-        delayChildren: reduced ? 0 : 0.02,
+        staggerChildren: reduced || isMobile ? 0 : 0.06,
+        delayChildren: reduced || isMobile ? 0 : 0.02,
       },
     },
   }
 
   const finalCardVariants: Variants = {
-    hidden: { opacity: 0, y: y(18, 10), scale: reduced ? 1 : 0.992 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        duration: d(0.5, 0.36),
-        ease,
-        staggerChildren: reduced ? 0 : (isMobile ? 0.05 : 0.07),
-        delayChildren: reduced ? 0 : 0.02,
-      },
-    },
-  }
-
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: y(12, 8) },
-    visible: { opacity: 1, y: 0, transition: { duration: d(0.4, 0.3), ease } },
-  }
-
-  const revealDownVariants: Variants = {
-    hidden: { opacity: 0, y: y(-12, -8) },
-    visible: { opacity: 1, y: 0, transition: { duration: d(0.4, 0.3), ease } },
-  }
-
-  const softVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: d(0.42, 0.3), ease } },
-  }
-
-  const scaleVariants: Variants = {
-    hidden: { opacity: 0, scale: reduced ? 1 : (isMobile ? 0.985 : 0.95) },
-    visible: { opacity: 1, scale: 1, transition: { duration: d(0.48, 0.34), ease } },
-  }
-
-  const lineVariants: Variants = {
-    hidden: { opacity: 0, scaleX: reduced ? 1 : 0.2 },
-    visible: { opacity: 1, scaleX: 1, transition: { duration: d(0.42, 0.3), ease } },
-  }
-
-  const riseLeftVariants: Variants = {
-    hidden: { opacity: 0, x: x(-18, -10), y: y(4, 3) },
-    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.44, 0.32), ease } },
-  }
-
-  const riseRightVariants: Variants = {
-    hidden: { opacity: 0, x: x(18, 10), y: y(4, 3) },
-    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.44, 0.32), ease } },
-  }
-
-  const groupVariants: Variants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: d(0.36, 0.28),
-        ease,
-        staggerChildren: reduced ? 0 : (isMobile ? 0.045 : 0.06),
-      },
-    },
-  }
-
-  const ornamentVariants: Variants = {
-    hidden: { opacity: 0, scale: reduced ? 1 : 0.985, rotate: reduced ? 0 : (isMobile ? -0.6 : -1.2) },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      rotate: 0,
-      transition: { duration: d(0.52, 0.34), ease, delay: reduced ? 0 : 0.03 },
-    },
-  }
-
-  const footerVariants: Variants = {
-    hidden: { opacity: 0, y: reduced ? 0 : 16 },
+    hidden: { opacity: 0, y: y(18, 12) },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: dur(0.55),
+        duration: d(0.52, 0.42),
+        ease,
+        staggerChildren: reduced || isMobile ? 0 : 0.07,
+        delayChildren: reduced || isMobile ? 0 : 0.02,
+      },
+    },
+  }
+
+  const itemVariants = child({
+    hidden: { opacity: 0, y: y(12, 9) },
+    visible: { opacity: 1, y: 0, transition: { duration: d(0.44, 0.38), ease } },
+  })
+
+  const revealDownVariants = child({
+    hidden: { opacity: 0, y: y(-10, -8) },
+    visible: { opacity: 1, y: 0, transition: { duration: d(0.44, 0.38), ease } },
+  })
+
+  const softVariants = child({
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { duration: d(0.45, 0.38), ease } },
+  })
+
+  const scaleVariants = child({
+    hidden: { opacity: 0, scale: reduced ? 1 : (isMobile ? 0.992 : 0.96), y: y(6, 6) },
+    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: d(0.5, 0.4), ease } },
+  })
+
+  const lineVariants = child({
+    hidden: { opacity: 0, scaleX: reduced ? 1 : 0.35 },
+    visible: { opacity: 1, scaleX: 1, transition: { duration: d(0.45, 0.38), ease } },
+  })
+
+  const riseLeftVariants = child({
+    hidden: { opacity: 0, x: x(-16), y: y(10, 8) },
+    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.46, 0.38), ease } },
+  })
+
+  const riseRightVariants = child({
+    hidden: { opacity: 0, x: x(16), y: y(10, 8) },
+    visible: { opacity: 1, x: 0, y: 0, transition: { duration: d(0.46, 0.38), ease } },
+  })
+
+  const groupVariants = child({
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: d(0.38, 0.32),
         ease,
         staggerChildren: reduced ? 0 : 0.06,
-        delayChildren: reduced ? 0 : 0.03,
       },
     },
-  }
+  })
 
-  const [onLastSection, setOnLastSection] = useState(false)
-  const returningToTopRef = useRef(false)
-  const rafRef = useRef<number | null>(null)
+  const ornamentVariants = child({
+    hidden: { opacity: 0, scale: reduced ? 1 : (isMobile ? 0.995 : 0.985) },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: { duration: d(0.52, 0.4), ease, delay: reduced ? 0 : 0.02 },
+    },
+  })
 
-  const nextSection = () => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'))
-    if (!sections.length) return
-
-    const currentIndex = getActiveSectionIndex(sections)
-
-    if (currentIndex >= sections.length - 1) {
-      if (window.scrollY <= 4) {
-        setOnLastSection(false)
-        return
+  const footerVariants: Variants | undefined = isMobile
+    ? undefined
+    : {
+        hidden: { opacity: 0, y: reduced ? 0 : 16 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: {
+            duration: dur(0.55),
+            ease,
+            staggerChildren: reduced ? 0 : 0.06,
+            delayChildren: reduced ? 0 : 0.03,
+          },
+        },
       }
-      // Hold the upward arrow while the smooth return-to-top scroll runs.
-      returningToTopRef.current = !reduced
-      if (reduced) setOnLastSection(false)
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
-      return
-    }
-
-    sections[currentIndex + 1]?.scrollIntoView({
-      behavior: reduced ? 'auto' : 'smooth',
-      block: 'start',
-    })
-  }
-
-  // Track the active section from the actual scroll position so the arrow
-  // direction stays correct for manual scrolling as well as arrow clicks.
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-section]'))
-    if (!sections.length) return
-
-    const syncSection = () => {
-      setOnLastSection(getActiveSectionIndex(sections) === sections.length - 1)
-    }
-
-    const update = () => {
-      if (returningToTopRef.current) {
-        if (window.scrollY <= 4) {
-          returningToTopRef.current = false
-          setOnLastSection(false)
-        }
-        return
-      }
-      syncSection()
-    }
-
-    const scheduleUpdate = () => {
-      if (rafRef.current !== null) return
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = null
-        update()
-      })
-    }
-
-    // Any manual scroll gesture takes over from the return-to-top animation.
-    const cancelLock = () => {
-      if (!returningToTopRef.current) return
-      returningToTopRef.current = false
-      scheduleUpdate()
-    }
-
-    update()
-    window.addEventListener('scroll', scheduleUpdate, { passive: true })
-    window.addEventListener('resize', scheduleUpdate)
-    window.addEventListener('wheel', cancelLock, { passive: true })
-    window.addEventListener('touchstart', cancelLock, { passive: true })
-    window.addEventListener('keydown', cancelLock)
-
-    return () => {
-      window.removeEventListener('scroll', scheduleUpdate)
-      window.removeEventListener('resize', scheduleUpdate)
-      window.removeEventListener('wheel', cancelLock)
-      window.removeEventListener('touchstart', cancelLock)
-      window.removeEventListener('keydown', cancelLock)
-      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current)
-      rafRef.current = null
-    }
-  }, [])
 
   if (initialView === 'welcome') {
     return <WelcomePage onContinue={onEnterInvitation} />
@@ -236,15 +147,6 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
         <span className="ambient ambient-b" />
       </div>
 
-      <button
-        type="button"
-        className={`next-nav ${onLastSection ? 'is-up' : ''}`}
-        onClick={nextSection}
-        aria-label={onLastSection ? 'Back to top' : 'Go to next section'}
-      >
-        <ChevronDown size={22} className="next-nav-icon" aria-hidden="true" />
-      </button>
-
       {/* COVER / INTRO */}
       <section id="cover" className="invitation-section cover-section" data-section>
         <motion.div
@@ -252,7 +154,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <motion.p
@@ -298,7 +200,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="The Couple" variants={revealDownVariants} />
@@ -330,7 +232,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="The Wedding Reception Celebration" variants={revealDownVariants} />
@@ -357,7 +259,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Programme" variants={revealDownVariants} />
@@ -381,7 +283,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Countdown" variants={revealDownVariants} />
@@ -398,7 +300,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.1, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Venue & Location" variants={revealDownVariants} />
@@ -433,7 +335,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Contact" variants={revealDownVariants} />
@@ -464,7 +366,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={sectionVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <SectionHeading title="Dua" variants={revealDownVariants} />
@@ -501,7 +403,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={finalCardVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <FrameOrnaments variants={ornamentVariants} />
           <motion.div
@@ -523,7 +425,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
           variants={footerVariants}
           initial={reduced ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.12, margin: '0px 0px -8% 0px' }}
+          viewport={{ once: true, amount: 0.05, margin: '0px 0px -6% 0px' }}
         >
           <motion.div variants={scaleVariants}>
             <RFMonogram className="footer-monogram" idPrefix="footer" />
@@ -536,7 +438,7 @@ export function InvitationCard({ initialView, onEnterInvitation }: Props) {
   )
 }
 
-function SectionHeading({ title, variants }: { title: string; variants: Variants }) {
+function SectionHeading({ title, variants }: { title: string; variants: Variants | undefined }) {
   return (
     <motion.div className="section-heading" variants={variants}>
       <span className="sh-ornament" aria-hidden="true">❖</span>
@@ -546,7 +448,7 @@ function SectionHeading({ title, variants }: { title: string; variants: Variants
   )
 }
 
-function FrameOrnaments({ variants }: { variants: Variants }) {
+function FrameOrnaments({ variants }: { variants: Variants | undefined }) {
   return (
     <motion.div className="frame-ornaments" aria-hidden="true" variants={variants}>
       <Corner className="corner tl" />

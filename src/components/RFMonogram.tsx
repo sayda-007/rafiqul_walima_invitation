@@ -1,6 +1,11 @@
-type RFMonogramProps = { className?: string; idPrefix?: string }
+type RFMonogramProps = {
+  className?: string
+  idPrefix?: string
+  /** Letters only, for stamping directly into the wax seal. */
+  minimal?: boolean
+}
 
-export function RFMonogram({ className = '', idPrefix = 'rf' }: RFMonogramProps) {
+export function RFMonogram({ className = '', idPrefix = 'rf', minimal = false }: RFMonogramProps) {
   const gold = `${idPrefix}-gold`
   const shine = `${idPrefix}-shine`
   const shadow = `${idPrefix}-shadow`
@@ -25,24 +30,28 @@ export function RFMonogram({ className = '', idPrefix = 'rf' }: RFMonogramProps)
         </filter>
       </defs>
 
-      {/* Decorative rings */}
-      <circle cx="110" cy="110" r="92" fill="none" stroke={`url(#${gold})`} strokeWidth="1.4" opacity="0.75" />
-      <circle cx="110" cy="110" r="84" fill="none" stroke={`url(#${gold})`} strokeWidth="0.7" opacity="0.45" strokeDasharray="2.5 5" />
-      <circle cx="110" cy="110" r="78" fill="none" stroke={`url(#${gold})`} strokeWidth="0.6" opacity="0.28" />
+      {!minimal && (
+        <>
+          {/* Decorative rings */}
+          <circle cx="110" cy="110" r="92" fill="none" stroke={`url(#${gold})`} strokeWidth="1.4" opacity="0.75" />
+          <circle cx="110" cy="110" r="84" fill="none" stroke={`url(#${gold})`} strokeWidth="0.7" opacity="0.45" strokeDasharray="2.5 5" />
+          <circle cx="110" cy="110" r="78" fill="none" stroke={`url(#${gold})`} strokeWidth="0.6" opacity="0.28" />
 
-      {/* Corner flourishes */}
-      <g fill="none" stroke={`url(#${gold})`} strokeWidth="1.2" strokeLinecap="round" opacity="0.7">
-        <path d="M110 18 C126 18 142 28 150 44" />
-        <path d="M110 18 C94 18 78 28 70 44" />
-        <path d="M110 202 C126 202 142 192 150 176" />
-        <path d="M110 202 C94 202 78 192 70 176" />
-      </g>
-      <g fill={`url(#${gold})`} opacity="0.75">
-        <circle cx="110" cy="22" r="2.8" />
-        <circle cx="110" cy="198" r="2.8" />
-        <circle cx="22" cy="110" r="2.2" />
-        <circle cx="198" cy="110" r="2.2" />
-      </g>
+          {/* Corner flourishes */}
+          <g fill="none" stroke={`url(#${gold})`} strokeWidth="1.2" strokeLinecap="round" opacity="0.7">
+            <path d="M110 18 C126 18 142 28 150 44" />
+            <path d="M110 18 C94 18 78 28 70 44" />
+            <path d="M110 202 C126 202 142 192 150 176" />
+            <path d="M110 202 C94 202 78 192 70 176" />
+          </g>
+          <g fill={`url(#${gold})`} opacity="0.75">
+            <circle cx="110" cy="22" r="2.8" />
+            <circle cx="110" cy="198" r="2.8" />
+            <circle cx="22" cy="110" r="2.2" />
+            <circle cx="198" cy="110" r="2.2" />
+          </g>
+        </>
+      )}
 
       {/* The intertwined RF monogram */}
       <g filter={`url(#${shadow})`}>
@@ -85,9 +94,13 @@ export function RFMonogram({ className = '', idPrefix = 'rf' }: RFMonogramProps)
         </text>
       </g>
 
-      {/* Small ornamental diamond accents */}
-      <path d="M110 58 l4 6 -4 6 -4-6z" fill={`url(#${gold})`} opacity="0.7" />
-      <path d="M110 150 l3.5 5.5 -3.5 5.5 -3.5-5.5z" fill={`url(#${gold})`} opacity="0.55" />
+      {!minimal && (
+        <>
+          {/* Small ornamental diamond accents */}
+          <path d="M110 58 l4 6 -4 6 -4-6z" fill={`url(#${gold})`} opacity="0.7" />
+          <path d="M110 150 l3.5 5.5 -3.5 5.5 -3.5-5.5z" fill={`url(#${gold})`} opacity="0.55" />
+        </>
+      )}
     </svg>
   )
 }
