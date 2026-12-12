@@ -34,7 +34,7 @@ export const invitationData = {
   contacts: [
     {
       name: 'Md. Abdus Sattar Sheikh',
-      bengaliName: 'মো: আব্দুস সাত্তার শেখ',
+      bengaliName: 'মোঃ আব্দুস সাত্তার শেখ',
       phone: '+8801552390899',
     },
     {
