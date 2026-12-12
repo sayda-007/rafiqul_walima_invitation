@@ -38,8 +38,8 @@ export const invitationData = {
       phone: '+8801552390899',
     },
     {
-      name: 'Md. Sazidul Islam (Sazid)',
-      bengaliName: 'মো: সজিদুল ইসলাম সজিদ',
+      name: 'Md. Shazidul Islam (Sazid)',
+      bengaliName: 'মোঃ সাজিদুল ইসলাম সাজিদ',
       phone: '+8801621075797',
     },
   ] as Contact[],
